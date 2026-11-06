@@ -278,11 +278,6 @@ export async function handleReplyDownload(sock, msg, from, text, ctx) {
   // If the user just typed single dot '.', fail silently to avoid annoying chatter interruptions
   const isExplicitCommand = ['indir', '!indir', '.indir'].includes(firstWord) || (firstWord === '.' && extraArgs.length > 0);
   if (isExplicitCommand) {
-    await sock.sendMessage(from, {
-      text: `⚠️ Yanıtladığınız mesajda indirilebilir bir link, video veya Hentaizm anime afişi bulunamadı.\n\n` +
-            `💡 *Nasıl kullanılır?*\n` +
-            `• Bir anime afişini veya video linkini WhatsApp'ta *alıntılayıp/yanıtlayıp* \`.\` yazmanız yeterlidir.`
-    });
     return true;
   }
 
