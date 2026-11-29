@@ -12,7 +12,9 @@ import {
   cleanOldDownloads, 
   pendingHentaizmLogins, 
   downloadsDir,
-  sentMessageIds
+  sentMessageIds,
+  isMessageProcessed,
+  markMessageProcessed
 } from '../config.js';
 import { 
   downloadQueue, 
@@ -331,16 +333,29 @@ async function processSingleMessage(sock, msg) {
     return;
   }
 
-  if (sentMessageIds.has(msg.key?.id)) {
+  const msgId = msg.key?.id;
+  if (!msgId || sentMessageIds.has(msgId) || isMessageProcessed(msgId)) {
     return;
   }
+  markMessageProcessed(msgId);
 
   // 1. Ignore old/buffered messages (older than 180 seconds) to prevent spamming after reconnecting
   const nowSec = Math.floor(Date.now() / 1000);
-  const msgTimestamp = typeof msg.messageTimestamp === 'number'
-    ? msg.messageTimestamp
-    : (msg.messageTimestamp?.low || Number(msg.messageTimestamp) || 0);
+  let msgTimestamp = 0;
+  if (typeof msg.messageTimestamp === 'number') {
+    msgTimestamp = msg.messageTimestamp;
+  } else if (msg.messageTimestamp && typeof msg.messageTimestamp === 'object') {
+    if (typeof msg.messageTimestamp.low === 'number') {
+      msgTimestamp = msg.messageTimestamp.low >>> 0;
+    } else if (typeof msg.messageTimestamp.toNumber === 'function') {
+      msgTimestamp = msg.messageTimestamp.toNumber();
+    }
+  } else if (msg.messageTimestamp) {
+    msgTimestamp = Number(msg.messageTimestamp) || 0;
+  }
+
   if (msgTimestamp > 0 && (nowSec - msgTimestamp) > 180) {
+    console.log(`[IGNORE OLD MSG] Dropped replayed/buffered message ${msgId} (${nowSec - msgTimestamp}s old)`);
     return;
   }
 
@@ -404,9 +419,19 @@ async function processSingleMessage(sock, msg) {
   const isGroupChat = from.endsWith('@g.us');
 
   if (msg.key.fromMe) {
+    const myPhone = sock.user?.id?.split(':')[0]?.split('@')[0] || '';
+    const myLid = sock.user?.lid?.split(':')[0]?.split('@')[0] || '';
+    const fromUser = from.split(':')[0].split('@')[0];
+    const isSelfChat = Boolean((myPhone && fromUser === myPhone) || (myLid && fromUser === myLid));
+    const isBotGroup = [config.groupJid, config.depotGroupJid, config.hentaiGroupJid].filter(Boolean).includes(from);
+
     const isDlLink = text.startsWith('http://') || text.startsWith('https://') || text.startsWith('magnet:') || text.toLowerCase().includes('.torrent');
-    if (!hasPrefix && !isDlLink) {
-      return;
+    // Bot sahibi başka birinin özel sohbetine düz link attığında bot araya girip mesaj atmasın!
+    // Prefixsiz düz link indirme sadece kendine mesaj (Self-Chat) veya ayarlı bot/depo gruplarında çalışsın.
+    if (!hasPrefix) {
+      if (!isDlLink || (!isSelfChat && !isBotGroup)) {
+        return;
+      }
     }
     // Ignore casual dots or multi-dots sent from self
     if (/^\.{1,}$/.test(ltext)) {
@@ -1113,29 +1138,7 @@ async function processSingleMessage(sock, msg) {
       return;
     }
 
-    // Önce kullanıcı "indir" demiş mi kontrol et (doğal dil komutu)
-    const dlResult = await handleDownloadCommands(sock, msg, from, text, { quoted: msg, skipAntiBan: true });
-    if (dlResult.handled) return;
-
-    // Sadece link atıldıysa (indir demeden) AI ile akıllı indirme teklifi et
-    const aiCfg = getAiConfig();
-    if (aiCfg.hasAnyKey && aiCfg.enabled && (!isGroupChat || isBotMentioned || isReplyToBot)) {
-      const pendingKey = `smart_dl_${from}`;
-      // Aynı link için zaten teklif verilmediyse sor
-      if (!global.smartDlPending) global.smartDlPending = new Map();
-      if (!global.smartDlPending.has(from) || global.smartDlPending.get(from) !== text) {
-        global.smartDlPending.set(from, text);
-        // 2 dakika sonra temizle
-        setTimeout(() => global.smartDlPending.delete(from), 120000);
-
-        await sock.sendMessage(from, {
-          text: `🔗 *Link Algılandı*\n━━━━━━━━━━━━━━━━━━━━\n${text.slice(0, 100)}${text.length > 100 ? '...' : ''}\n\n📥 Bu linki indirmek ister misiniz?\n\n✅ *Evet* → "linki indir" yazın\n❌ *Hayır* → İptal etmek için herhangi bir şey yazın`
-        }, { quoted: msg, skipAntiBan: true });
-        return;
-      }
-    }
-
-    // AI yoksa veya grup'ta etiketlenmediyse doğrudan indirme komutunu çalıştır
+    // Doğrudan indirme komutunu çalıştır
     const cmd = commands.get('indir');
     if (cmd) {
       try {

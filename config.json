@@ -21,7 +21,7 @@
   "viewOnceAutoForward": true,
   "viewOnceTargetJid": "",
   "customCommands": {},
-  "depotGroupJid": "120363427767241966@g.us",
+  "depotGroupJid": "120363413184728531@g.us",
   "groupJid": "",
   "hentaiGroupJid": "",
   "groupPermissions": {
@@ -42,21 +42,9 @@
       "updatedAt": "2026-10-14T08:59:09.906Z"
     }
   },
-  "groqApiKey": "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",
-  "openrouterApiKey": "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",
-  "geminiApiKey": "AQ.Ab8RN6IrQSzRs5oPoxW4cTm9jXnSRaT07Uy1gtkPR2oqnGx10g",
-  "ollamaUrl": "https://ollama.com",
-  "ollamaModel": "gemma4:31b",
-  "ollamaApiKey": "61a0efa7bb4d420bbd305a1253a0559c.f8bJy2JAvA4XXY8XTIrp0NMz",
-  "ollamaEnabled": true,
-  "aiChatEnabled": true,
-  "aiBotName": "Moi",
-  "groqModel": "qwen/qwen3.8-27b",
-  "openrouterModel": "google/gemma-4-31b-it:free",
-  "geminiModel": "gemini-3.8-flash",
   "antiBan": {
     "enabled": true,
-    "autoRead": true,
+    "autoRead": false,
     "typingSimulation": true,
     "minTypingDelayMs": 300,
     "maxTypingDelayMs": 1500
@@ -74,5 +62,17 @@
       "action": "checkUniHouseMenu",
       "active": true
     }
-  ]
+  ],
+  "groqApiKey": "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",
+  "openrouterApiKey": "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",
+  "geminiApiKey": "AQ.Ab8RN6IrQSzRs5oPoxW4cTm9jXnSRaT07Uy1gtkPR2oqnGx10g",
+  "ollamaUrl": "https://ollama.com",
+  "ollamaModel": "gemma4:31b",
+  "ollamaApiKey": "61a0efa7bb4d420bbd305a1253a0559c.f8bJy2JAvA4XXY8XTIrp0NMz",
+  "ollamaEnabled": true,
+  "aiChatEnabled": true,
+  "aiBotName": "Moi",
+  "groqModel": "qwen/qwen3.8-27b",
+  "openrouterModel": "google/gemma-4-31b-it:free",
+  "geminiModel": "gemini-3.8-flash"
 }

@@ -1,5 +1,119 @@
 [
   {
+    "title": "https://www.instagram.com/p/DgP8rVpoiiE/",
+    "url": "https://www.instagram.com/p/DgP8rVpoiiE/",
+    "error": "İndirme bağlantısı alınamadı. Tüm Instagram indirme servisleri yanıt vermiyor.",
+    "timestamp": "2026-11-27T15:47:27.285Z"
+  },
+  {
+    "title": "https://www.instagram.com/p/DgPcFTcIPoJ/",
+    "url": "https://www.instagram.com/p/DgPcFTcIPoJ/",
+    "error": "İndirme bağlantısı alınamadı. Tüm Instagram indirme servisleri yanıt vermiyor.",
+    "timestamp": "2026-11-27T10:47:26.729Z"
+  },
+  {
+    "title": "https://www.instagram.com/p/DgNGoRAIdUl/",
+    "url": "https://www.instagram.com/p/DgNGoRAIdUl/",
+    "error": "İndirme bağlantısı alınamadı. Tüm Instagram indirme servisleri yanıt vermiyor.",
+    "timestamp": "2026-11-26T12:47:24.238Z"
+  },
+  {
+    "title": "https://www.instagram.com/p/DgLQnUpCJ0J/",
+    "url": "https://www.instagram.com/p/DgLQnUpCJ0J/",
+    "error": "İndirme bağlantısı alınamadı. Tüm Instagram indirme servisleri yanıt vermiyor.",
+    "timestamp": "2026-11-25T19:43:33.028Z"
+  },
+  {
+    "title": "https://www.instagram.com/reel/DdrUGVeMkA2/?lqvp=a2Vkamx0ZnAzdHRl",
+    "url": "https://www.instagram.com/reel/DdrUGVeMkA2/?lqvp=a2Vkamx0ZnAzdHRl",
+    "error": "İndirme bağlantısı alınamadı. Tüm Instagram indirme servisleri yanıt vermiyor.",
+    "timestamp": "2026-11-25T18:09:17.833Z"
+  },
+  {
+    "title": "https://www.instagram.com/p/DgKgBMziLF8/",
+    "url": "https://www.instagram.com/p/DgKgBMziLF8/",
+    "error": "İndirme bağlantısı alınamadı. Tüm Instagram indirme servisleri yanıt vermiyor.",
+    "timestamp": "2026-11-25T12:42:33.627Z"
+  },
+  {
+    "title": "https://www.instagram.com/p/DgKNSGeIMFu/",
+    "url": "https://www.instagram.com/p/DgKNSGeIMFu/",
+    "error": "İndirme bağlantısı alınamadı. Tüm Instagram indirme servisleri yanıt vermiyor.",
+    "timestamp": "2026-11-25T09:42:34.457Z"
+  },
+  {
+    "title": "https://www.instagram.com/p/DgItb2JIDn3/",
+    "url": "https://www.instagram.com/p/DgItb2JIDn3/",
+    "error": "İndirme bağlantısı alınamadı. Tüm Instagram indirme servisleri yanıt vermiyor.",
+    "timestamp": "2026-11-24T19:41:36.993Z"
+  },
+  {
+    "title": "https://www.instagram.com/p/DgIYtq5CB9V/",
+    "url": "https://www.instagram.com/p/DgIYtq5CB9V/",
+    "error": "İndirme bağlantısı alınamadı. Tüm Instagram indirme servisleri yanıt vermiyor.",
+    "timestamp": "2026-11-24T16:41:34.846Z"
+  },
+  {
+    "title": "GDrive_File",
+    "url": "https://drive.google.com/drive/folders/18PrNenaAqmAtfd6YAHIC-JfGsI_Yipya?usp=sharing",
+    "error": "M3U8 download failed: FFmpeg indirme hatası (Kod 1): https://drive.google.com/uc?export=download&id=18PrNenaAqmAtfd6YAHIC-JfGsI_Yipya: Server returned 403 Forbidden (access denied)",
+    "timestamp": "2026-11-24T13:15:43.199Z"
+  },
+  {
+    "title": "GDrive_File",
+    "url": "https://drive.google.com/drive/folders/18PrNenaAqmAtfd6YAHIC-JfGsI_Yipya?usp=sharing",
+    "error": "M3U8 download failed: FFmpeg indirme hatası (Kod 1): https://drive.google.com/uc?export=download&id=18PrNenaAqmAtfd6YAHIC-JfGsI_Yipya: Server returned 403 Forbidden (access denied)",
+    "timestamp": "2026-11-24T12:18:36.855Z"
+  },
+  {
+    "title": "GDrive_File",
+    "url": "https://drive.google.com/drive/folders/18PrNenaAqmAtfd6YAHIC-JfGsI_Yipya?usp=sharing",
+    "error": "M3U8 download failed: FFmpeg indirme hatası (Kod 1): https://drive.google.com/uc?export=download&id=18PrNenaAqmAtfd6YAHIC-JfGsI_Yipya: Server returned 403 Forbidden (access denied)",
+    "timestamp": "2026-11-24T11:28:01.923Z"
+  },
+  {
+    "title": "GDrive_File",
+    "url": "https://drive.google.com/drive/folders/18PrNenaAqmAtfd6YAHIC-JfGsI_Yipya?usp=sharing",
+    "error": "M3U8 download failed: FFmpeg indirme hatası (Kod 1): https://drive.google.com/uc?export=download&id=18PrNenaAqmAtfd6YAHIC-JfGsI_Yipya: Server returned 403 Forbidden (access denied)",
+    "timestamp": "2026-11-24T10:45:24.775Z"
+  },
+  {
+    "title": "https://www.instagram.com/p/DgFgIgOIsFb/",
+    "url": "https://www.instagram.com/p/DgFgIgOIsFb/",
+    "error": "İndirme bağlantısı alınamadı. Tüm Instagram indirme servisleri yanıt vermiyor.",
+    "timestamp": "2026-11-23T18:39:38.099Z"
+  },
+  {
+    "title": "GDrive_File",
+    "url": "https://drive.google.com/drive/folders/18PrNenaAqmAtfd6YAHIC-JfGsI_Yipya?usp=sharing",
+    "error": "M3U8 download failed: FFmpeg indirme hatası (Kod 1): https://drive.google.com/uc?export=download&id=18PrNenaAqmAtfd6YAHIC-JfGsI_Yipya: Server returned 403 Forbidden (access denied)",
+    "timestamp": "2026-11-23T12:45:40.624Z"
+  },
+  {
+    "title": "https://www.instagram.com/p/DgFMdKoIrF_/",
+    "url": "https://www.instagram.com/p/DgFMdKoIrF_/",
+    "error": "İndirme bağlantısı alınamadı. Tüm Instagram indirme servisleri yanıt vermiyor.",
+    "timestamp": "2026-11-23T11:37:36.737Z"
+  },
+  {
+    "title": "https://www.instagram.com/p/DgAV_27itEX/",
+    "url": "https://www.instagram.com/p/DgAV_27itEX/",
+    "error": "İndirme bağlantısı alınamadı. Tüm Instagram indirme servisleri yanıt vermiyor.",
+    "timestamp": "2026-11-21T14:27:29.251Z"
+  },
+  {
+    "title": "https://www.instagram.com/p/Df_1zhUIICc/",
+    "url": "https://www.instagram.com/p/Df_1zhUIICc/",
+    "error": "İndirme bağlantısı alınamadı. Tüm Instagram indirme servisleri yanıt vermiyor.",
+    "timestamp": "2026-11-21T09:27:35.062Z"
+  },
+  {
+    "title": "https://www.instagram.com/p/Df-RT5ICqe2/",
+    "url": "https://www.instagram.com/p/Df-RT5ICqe2/",
+    "error": "İndirme bağlantısı alınamadı. Tüm Instagram indirme servisleri yanıt vermiyor.",
+    "timestamp": "2026-11-20T18:25:38.716Z"
+  },
+  {
     "title": "https://video.sibnet.ru/shell.php?videoid=6281353",
     "url": "https://video.sibnet.ru/shell.php?videoid=6281353",
     "error": "Extraction failed: No alternative video sources found on this page.",

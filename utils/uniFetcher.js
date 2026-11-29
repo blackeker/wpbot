@@ -26,15 +26,43 @@ export async function fetchUniversityMenu() {
 
     const html = await res.text();
     const $ = cheerio.load(html);
-    const foodDate = $('.university-food .food-date').first().text().trim().replace(/\\s+/g, ' ') || 'Günün Menüsü';
 
+    // Yeni Fırat Üniversitesi Evi arayüzü (.fm / .fm-panel)
+    let activePanel = $('.fm-panel:not([hidden])');
+    if (!activePanel.length) {
+      const activeTab = $('.fm-day.is-active, .fm-day.is-today').first();
+      const panelId = activeTab.attr('aria-controls');
+      if (panelId) activePanel = $('#' + panelId);
+    }
+    if (!activePanel.length) {
+      activePanel = $('.fm-panel').last();
+    }
+
+    let foodDate = 'Günün Menüsü';
     const foodItems = [];
-    $('.university-food .box .box__content p, .university-food .box p').each((_, el) => {
-      const itemText = $(el).text().trim().replace(/\\s+/g, ' ');
-      if (itemText && !foodItems.includes(itemText)) {
-        foodItems.push(itemText);
-      }
-    });
+
+    if (activePanel.length) {
+      foodDate = activePanel.find('.fm-heading small').first().text().trim().replace(/\s+/g, ' ') || 'Günün Menüsü';
+      activePanel.find('.fm-dish').each((_, dish) => {
+        const name = $(dish).find('.fm-details strong').text().trim().replace(/\s+/g, ' ');
+        const type = $(dish).find('.fm-details small').text().trim().replace(/\s+/g, ' ');
+        const cal = $(dish).find('.fm-energy').text().trim().replace(/\s+/g, ' ');
+        if (name && !foodItems.includes(name)) {
+          foodItems.push(type ? `${name} (${type}${cal ? ' - ' + cal : ''})` : name);
+        }
+      });
+    }
+
+    // Geriye dönük eski arayüz desteği
+    if (foodItems.length === 0) {
+      foodDate = $('.university-food .food-date').first().text().trim().replace(/\s+/g, ' ') || 'Günün Menüsü';
+      $('.university-food .box .box__content p, .university-food .box p').each((_, el) => {
+        const itemText = $(el).text().trim().replace(/\s+/g, ' ');
+        if (itemText && !foodItems.includes(itemText)) {
+          foodItems.push(itemText);
+        }
+      });
+    }
 
     if (foodItems.length === 0) return null;
 

@@ -20,6 +20,47 @@ export function addSentMessageId(id) {
   }
 }
 
+// Kalıcı ve bellek içi mesaj tekilleştirme (Deduplication) yöneticisi
+// Reconnection/ratchet desync veya PM2 restart sonrası aynı mesajın tekrar işlenip spam yapmasını kesin olarak engeller
+const processedMessagesPath = path.join(dataPath, 'processed_messages.json');
+export const processedMessageIds = new Set();
+
+try {
+  if (!fs.existsSync(dataPath)) fs.mkdirSync(dataPath, { recursive: true });
+  if (fs.existsSync(processedMessagesPath)) {
+    const saved = JSON.parse(fs.readFileSync(processedMessagesPath, 'utf8'));
+    if (Array.isArray(saved)) {
+      for (const id of saved.slice(-5000)) processedMessageIds.add(id);
+    }
+  }
+} catch (e) {}
+
+let saveProcessedTimer = null;
+function scheduleSaveProcessed() {
+  if (saveProcessedTimer) return;
+  saveProcessedTimer = setTimeout(() => {
+    saveProcessedTimer = null;
+    try {
+      fs.writeFileSync(processedMessagesPath, JSON.stringify(Array.from(processedMessageIds).slice(-5000)), 'utf8');
+    } catch (e) {}
+  }, 2000);
+}
+
+export function isMessageProcessed(id) {
+  if (!id) return false;
+  return processedMessageIds.has(id);
+}
+export function markMessageProcessed(id) {
+  if (!id) return;
+  if (processedMessageIds.has(id)) return;
+  processedMessageIds.add(id);
+  if (processedMessageIds.size > 5000) {
+    const firstKey = processedMessageIds.values().next().value;
+    processedMessageIds.delete(firstKey);
+  }
+  scheduleSaveProcessed();
+}
+
 // Ensure directories exist
 if (!fs.existsSync(downloadsDir)) {
   fs.mkdirSync(downloadsDir, { recursive: true });
@@ -626,6 +667,7 @@ export function cleanCorruptedSessions(dir = sessionPath) {
     if (!fs.existsSync(dir)) return;
     const entries = fs.readdirSync(dir);
     let cleaned = 0;
+    let prunedSessions = 0;
     for (const f of entries) {
       // Asla creds.json, config.json veya db dosyalarına dokunma!
       if (f === 'creds.json' || f === 'config.json' || f.endsWith('.db')) {
@@ -634,16 +676,43 @@ export function cleanCorruptedSessions(dir = sessionPath) {
       const fp = path.join(dir, f);
       try {
         const stat = fs.statSync(fp);
-        // Sadece tamamen boş (0 baytlık) bozuk dosyaları temizle; geçerli oturum ve anahtarları asla silme!
+        // Sadece tamamen boş (0 baytlık) bozuk dosyaları temizle
         if (stat.size === 0) {
           fs.unlinkSync(fp);
           cleaned++;
           console.log(`[Session Guard] Boş oturum dosyası temizlendi: ${f}`);
+          continue;
+        }
+
+        // session-*.json dosyalarında birikip çakışmaya yol açan eski kapatılmış (closed) Signal oturumlarını temizle
+        if (f.startsWith('session-') && f.endsWith('.json')) {
+          try {
+            const content = JSON.parse(fs.readFileSync(fp, 'utf8'));
+            if (content?._sessions && typeof content._sessions === 'object') {
+              const keys = Object.keys(content._sessions);
+              if (keys.length > 1) {
+                const openSessions = {};
+                for (const k of keys) {
+                  if (content._sessions[k]?.indexInfo?.closed === -1) {
+                    openSessions[k] = content._sessions[k];
+                  }
+                }
+                if (Object.keys(openSessions).length > 0 && Object.keys(openSessions).length < keys.length) {
+                  prunedSessions += (keys.length - Object.keys(openSessions).length);
+                  content._sessions = openSessions;
+                  fs.writeFileSync(fp, JSON.stringify(content));
+                }
+              }
+            }
+          } catch (e) {}
         }
       } catch (e) {}
     }
     if (cleaned > 0) {
       console.log(`[Session Guard] Toplam ${cleaned} boş dosya temizlendi. creds.json ve tüm oturum anahtarları korundu.`);
+    }
+    if (prunedSessions > 0) {
+      console.log(`[Session Guard] Toplam ${prunedSessions} eski kapanmış (closed) oturum zinciri budandı.`);
     }
   } catch (err) {
     console.error('[Session Guard] cleanCorruptedSessions hatası:', err.message);

@@ -86,7 +86,7 @@ import { getModuleLogger } from './utils/logger.js';
 import { sendHumanizedMessage } from './utils/antiBan.js';
 const appLogger = getModuleLogger('bot');
 
-const logger = pino({ level: 'silent' });
+const logger = pino({ level: 'warn' });
 const PORT = parseInt(process.env.APP_PORT || (process.env.PORT && process.env.PORT !== '8080' ? process.env.PORT : '3000'), 10);
 
 // Dynamic Command Loader
@@ -242,6 +242,10 @@ async function startBot() {
     printQRInTerminal: false,
     syncFullHistory: false,
     markOnlineOnConnect: true,
+    connectTimeoutMs: 60000,
+    keepAliveIntervalMs: 25000,
+    retryRequestDelayMs: 350,
+    maxMsgRetryCount: 5,
     getMessage: async (key) => {
       if (key?.id && messageStore.has(key.id)) {
         return messageStore.get(key.id);
@@ -268,7 +272,74 @@ async function startBot() {
 
   sock.ev.on('creds.update', saveCreds);
 
+  // Baileys alt seviye ham paket akışı & Event Buffer / Offline Queue Koruması
+  let bufferFlushTimer = null;
+  let offlineBatchTimer = null;
+  let offlineBatchAttempts = 0;
+  let lastPreKeyUploadTs = 0;
+
+  const scheduleBufferFlush = (delayMs = 400) => {
+    if (bufferFlushTimer) clearTimeout(bufferFlushTimer);
+    bufferFlushTimer = setTimeout(() => {
+      try {
+        if (sock.ev?.isBuffering?.()) {
+          sock.ev.flush();
+        }
+      } catch (e) {}
+    }, delayMs);
+  };
+
+  if (sock.ws) {
+    sock.ws.on('CB:ib,,offline_preview', (node) => {
+      console.log('[OFFLINE PREVIEW]', JSON.stringify(node?.content || node?.attrs));
+      // Baileys varsayılan olarak sadece 1 kez count=100 ister; 100'den fazla offline öğe varsa kuyruk tıkanır.
+      // CB:ib,,offline gelene kadar ek batch iste ve buffer'ı boşalt.
+      if (offlineBatchTimer) clearInterval(offlineBatchTimer);
+      offlineBatchAttempts = 0;
+      offlineBatchTimer = setInterval(async () => {
+        offlineBatchAttempts++;
+        if (offlineBatchAttempts > 50 || !sock.ws?.isOpen) {
+          clearInterval(offlineBatchTimer);
+          offlineBatchTimer = null;
+          return;
+        }
+        try {
+          console.log(`[OFFLINE WATCHDOG] Ek offline_batch isteniyor (deneme ${offlineBatchAttempts})...`);
+          await sock.sendNode({
+            tag: 'ib',
+            attrs: {},
+            content: [{ tag: 'offline_batch', attrs: { count: '100' } }]
+          });
+          scheduleBufferFlush(500);
+        } catch (e) {}
+      }, 3000);
+      scheduleBufferFlush(1200);
+    });
+
+    sock.ws.on('CB:ib,,offline', (node) => {
+      console.log('[OFFLINE COMPLETE]', JSON.stringify(node?.content || node?.attrs));
+      if (offlineBatchTimer) {
+        clearInterval(offlineBatchTimer);
+        offlineBatchTimer = null;
+      }
+      scheduleBufferFlush(200);
+    });
+
+    sock.ws.on('CB:message', () => {
+      // Baileys 6.7.23 createBufferedFunction bug'ına karşı her mesajdan sonra buffer'ı kesin boşalt
+      scheduleBufferFlush(400);
+    });
+
+    sock.ws.on('CB:notification', (node) => {
+      scheduleBufferFlush(600);
+    });
+  }
+
   sock.ev.on('connection.update', async (update) => {
+    if (update.connection === 'close') {
+      if (bufferFlushTimer) clearTimeout(bufferFlushTimer);
+      if (offlineBatchTimer) clearInterval(offlineBatchTimer);
+    }
     await handleConnectionUpdate(sock, update, startBot);
   });
 
@@ -276,27 +347,80 @@ async function startBot() {
     console.log('[DEBUG UPSERT ARRIVED]', {
       type: m.type,
       count: m.messages ? m.messages.length : 0,
-      keys: m.messages?.map(x => ({ id: x.key?.id, from: x.key?.remoteJid, fromMe: x.key?.fromMe, hasMessage: Boolean(x.message) }))
+      keys: m.messages?.map(x => ({
+        id: x.key?.id,
+        from: x.key?.remoteJid,
+        fromMe: x.key?.fromMe,
+        hasMessage: Boolean(x.message),
+        stub: x.messageStubType,
+        stubParam: x.messageStubParameters?.[0]
+      }))
     });
+
     for (const msg of m.messages || []) {
+      // Zehirli / çözülemeyen (Invalid PreKey ID) eski mesajları kuyruktan temizle ve taze pre-key yükle
+      const stubParam = msg.messageStubParameters?.[0] || '';
+      if (msg.messageStubType === 2 && stubParam.includes('Invalid PreKey ID')) {
+        const msgTs = Number(msg.messageTimestamp || 0);
+        const ageSec = Math.floor(Date.now() / 1000) - msgTs;
+        if (m.type === 'append' || ageSec > 120) {
+          try {
+            const ackAttrs = {
+              id: msg.key.id,
+              to: msg.key.fromMe ? (sock.authState?.creds?.me?.lid?.split(':')[0] + '@lid') : msg.key.remoteJid,
+              class: 'message'
+            };
+            if (msg.key.fromMe && msg.key.remoteJid) {
+              ackAttrs.recipient = msg.key.remoteJid;
+            }
+            if (msg.key.participant) {
+              ackAttrs.participant = msg.key.participant;
+            }
+            await sock.sendNode({ tag: 'ack', attrs: ackAttrs });
+            console.log(`[PREKEY GUARD] Çözülemeyen eski offline mesaj kuyruktan temizlendi (ack): ${msg.key.id}`);
+          } catch (e) {}
+        }
+        // Sunucuya taze pre-key yükle (en fazla 10 dakikada bir)
+        if (Date.now() - lastPreKeyUploadTs > 10 * 60 * 1000 && typeof sock.uploadPreKeys === 'function') {
+          lastPreKeyUploadTs = Date.now();
+          sock.uploadPreKeys().then(() => {
+            console.log('[PREKEY GUARD] Sunucuya taze Pre-Key paketi yüklendi.');
+          }).catch(err => {
+            console.error('[PREKEY GUARD] Pre-Key yükleme hatası:', err.message);
+          });
+        }
+      }
+
       if (msg?.key && msg?.message) {
         storeMessage(msg.key, msg.message);
       }
     }
+
+    // Geçmiş/çevrimdışı senkronizasyon ('append') mesajlarına komut veya otomatik yanıt ÇALIŞTIRMA
+    if (m.type === 'append') {
+      return;
+    }
+
     await handleMessage(sock, m);
   });
 
   sock.ev.on('messages.update', async (updates) => {
+    const nowSec = Math.floor(Date.now() / 1000);
     for (const update of updates || []) {
       if (update.update?.message && update.key) {
-        console.log('[MESSAGES.UPDATE DECRYPTED]', { id: update.key.id, from: update.key.remoteJid, keys: Object.keys(update.update.message) });
         storeMessage(update.key, update.update.message);
+        // Sadece gerçek zaman damgası olan ve 3 dakikadan yeni mesajları işle (eski retry mesajlarını yeni gibi işleyip spam yapma)
+        const ts = Number(update.update.messageTimestamp || 0);
+        if (!ts || (nowSec - ts) > 180) {
+          continue;
+        }
+        console.log('[MESSAGES.UPDATE DECRYPTED]', { id: update.key.id, from: update.key.remoteJid, keys: Object.keys(update.update.message) });
         await handleMessage(sock, {
           type: 'notify',
           messages: [{
             key: update.key,
             message: update.update.message,
-            messageTimestamp: update.update.messageTimestamp || Math.floor(Date.now() / 1000),
+            messageTimestamp: ts,
             pushName: update.update.pushName
           }]
         });
