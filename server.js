@@ -1425,7 +1425,7 @@ app.post('/api/config-raw/reset', (req, res) => {
       whatsappPhoneNumber: process.env.WHATSAPP_PHONE_NUMBER || "",
       port: 3000,
       vdsIp: "111.235.150.203",
-      ownerNumber: process.env.OWNER_NUMBER || "905332624732",
+      ownerNumber: process.env.OWNER_NUMBER || "905052761405",
       depotGroupJid: "",
       viewOnceAutoForward: true,
       viewOnceTargetJid: "",
