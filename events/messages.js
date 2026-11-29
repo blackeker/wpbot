@@ -514,7 +514,7 @@ async function processSingleMessage(sock, msg) {
         
         // VDS üzerinde 7w7 çalışıyorsa doğrudan yerel porta ilet
         try {
-          axios.post('http://127.0.0.1:3000/api/send-captcha', {
+          axios.post('http://127.0.0.1:3131/api/send-captcha', {
             channelId: targetChannel,
             code,
             accountId: targetAccId
