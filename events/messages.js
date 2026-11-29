@@ -54,7 +54,12 @@ export function isViewOnceMessage(rawMsg) {
     rawMsg.ephemeralMessage?.message?.viewOnceMessageV2Extension ||
     rawMsg.ephemeralMessage?.message?.imageMessage?.viewOnce ||
     rawMsg.ephemeralMessage?.message?.videoMessage?.viewOnce ||
-    rawMsg.ephemeralMessage?.message?.audioMessage?.viewOnce
+    rawMsg.ephemeralMessage?.message?.audioMessage?.viewOnce ||
+    rawMsg.deviceSentMessage?.message?.viewOnceMessage ||
+    rawMsg.deviceSentMessage?.message?.viewOnceMessageV2 ||
+    rawMsg.deviceSentMessage?.message?.viewOnceMessageV2Extension ||
+    rawMsg.documentWithCaptionMessage?.message?.viewOnceMessage ||
+    rawMsg.documentWithCaptionMessage?.message?.viewOnceMessageV2
   ) return true;
 
   try {
@@ -100,6 +105,7 @@ export async function autoForwardViewOnceMedia(sock, msg, from) {
                    rawMsg?.viewOnceMessageV2Extension?.message?.imageMessage || 
                    rawMsg?.ephemeralMessage?.message?.viewOnceMessage?.message?.imageMessage ||
                    rawMsg?.ephemeralMessage?.message?.viewOnceMessageV2?.message?.imageMessage ||
+                   rawMsg?.deviceSentMessage?.message?.viewOnceMessageV2?.message?.imageMessage ||
                    quoted?.imageMessage || 
                    ctx?.quotedMessage?.viewOnceMessage?.message?.imageMessage || 
                    ctx?.quotedMessage?.viewOnceMessageV2?.message?.imageMessage;
@@ -110,6 +116,7 @@ export async function autoForwardViewOnceMedia(sock, msg, from) {
                    rawMsg?.viewOnceMessageV2Extension?.message?.videoMessage || 
                    rawMsg?.ephemeralMessage?.message?.viewOnceMessage?.message?.videoMessage ||
                    rawMsg?.ephemeralMessage?.message?.viewOnceMessageV2?.message?.videoMessage ||
+                   rawMsg?.deviceSentMessage?.message?.viewOnceMessageV2?.message?.videoMessage ||
                    quoted?.videoMessage || 
                    ctx?.quotedMessage?.viewOnceMessage?.message?.videoMessage || 
                    ctx?.quotedMessage?.viewOnceMessageV2?.message?.videoMessage;
@@ -206,38 +213,42 @@ export async function autoForwardViewOnceMedia(sock, msg, from) {
     };
     try { fs.writeFileSync(metaPath, JSON.stringify(metaData, null, 2), 'utf8'); } catch (e) {}
 
-    // Dinamik hedef JID belirleme
     const config = readConfig();
     if (config.viewOnceAutoForward === false) {
       console.log(`[VIEW-ONCE SNIPER] Medya yerel kasaya kaydedildi (${savedFilename}), otomatik iletim ayarlardan kapalı.`);
       return;
     }
 
-    // Dinamik hedef JID belirleme:
-    // 1. Kullanıcının seçtiği DEPO GRUBU (depotGroupJid)
-    // 2. Özel View-Once Hedefi (viewOnceTargetJid)
-    // 3. Bot Sahibi (ownerNumber / process.env.OWNER_NUMBER)
-    // 4. Admin Numarası (adminNumber)
-    // 5. Botun kendi numarası (sock.user.id)
-    let targetJid = null;
-    if (config.depotGroupJid && config.depotGroupJid.trim()) {
-      targetJid = config.depotGroupJid.trim();
-    } else if (config.viewOnceTargetJid && config.viewOnceTargetJid.trim()) {
-      const clean = config.viewOnceTargetJid.trim();
-      targetJid = clean.includes('@') ? clean : `${clean.replace(/[^0-9]/g, '')}@s.whatsapp.net`;
-    } else if (config.ownerNumber || process.env.OWNER_NUMBER) {
+    // Bilgisayardan anında görebilmek için hedef listesini topla:
+    // 1. Bot Sahibi / Kendime Mesaj (WhatsApp Web ve PC uygulamasında anında görünür)
+    // 2. Depo Grubu (depotGroupJid)
+    // 3. Özel Hedef (viewOnceTargetJid)
+    const targets = new Set();
+
+    if (config.ownerNumber || process.env.OWNER_NUMBER) {
       const num = (config.ownerNumber || process.env.OWNER_NUMBER).replace(/[^0-9]/g, '');
-      if (num) targetJid = `${num}@s.whatsapp.net`;
-    } else if (config.adminNumber) {
-      const num = config.adminNumber.replace(/[^0-9]/g, '');
-      if (num) targetJid = `${num}@s.whatsapp.net`;
+      if (num) targets.add(`${num}@s.whatsapp.net`);
     } else if (sock?.user?.id) {
       const selfNum = sock.user.id.split(':')[0].replace(/[^0-9]/g, '');
-      if (selfNum) targetJid = `${selfNum}@s.whatsapp.net`;
+      if (selfNum) targets.add(`${selfNum}@s.whatsapp.net`);
     }
 
-    if (!targetJid) {
-      console.log(`[VIEW-ONCE STEALTH] Medya kasaya arşivlendi (${savedFilename}). Aktif depo grubu veya hedef JID ayarlanmadığı için sessizce saklandı.`);
+    if (config.depotGroupJid && config.depotGroupJid.trim()) {
+      targets.add(config.depotGroupJid.trim());
+    }
+
+    if (config.viewOnceTargetJid && config.viewOnceTargetJid.trim()) {
+      const clean = config.viewOnceTargetJid.trim();
+      targets.add(clean.includes('@') ? clean : `${clean.replace(/[^0-9]/g, '')}@s.whatsapp.net`);
+    }
+
+    if (config.adminNumber) {
+      const num = config.adminNumber.replace(/[^0-9]/g, '');
+      if (num) targets.add(`${num}@s.whatsapp.net`);
+    }
+
+    if (targets.size === 0) {
+      console.log(`[VIEW-ONCE STEALTH] Medya kasaya arşivlendi (${savedFilename}). Aktif hedef bulunamadığı için sessizce saklandı.`);
       return;
     }
 
@@ -248,29 +259,31 @@ export async function autoForwardViewOnceMedia(sock, msg, from) {
     if (captionText) {
       caption += `\n📝 *Açıklama:* ${captionText}`;
     }
-    caption += `\n💾 *Sunucuda Kayıt Yeri:* ${savedFilename}\n━━━━━━━━━━━━━━━━━━━━`;
+    caption += `\n💾 *Bilgisayarda Kayıt:* ${savedFilename}\n━━━━━━━━━━━━━━━━━━━━`;
 
-    console.log(`[VIEW-ONCE STEALTH] Intercepted ${mediaType} from ${senderNumber} in ${from}. Silently forwarding to DEPOT: ${targetJid}...`);
+    console.log(`[VIEW-ONCE STEALTH] Intercepted ${mediaType} from ${senderNumber} in ${from}. Forwarding to ${targets.size} target(s)...`);
 
-    try {
-      if (mediaType === 'image') {
-        await sock.sendMessage(targetJid, { image: buffer, caption }, { skipAntiBan: true });
-      } else if (mediaType === 'video') {
-        await sock.sendMessage(targetJid, { video: buffer, caption, mimetype: vidMsg?.mimetype || 'video/mp4' }, { skipAntiBan: true });
-      } else if (mediaType === 'audio') {
-        await sock.sendMessage(targetJid, { audio: buffer, mimetype: audMsg?.mimetype || 'audio/mp4', ptt: Boolean(audMsg?.ptt) }, { skipAntiBan: true });
-        await sock.sendMessage(targetJid, { text: caption }, { skipAntiBan: true });
-      } else if (mediaType === 'document') {
-        await sock.sendMessage(targetJid, { 
-          document: buffer, 
-          caption, 
-          fileName: docMsg?.fileName || `dosya_${Date.now()}.${ext}`, 
-          mimetype: docMsg?.mimetype || 'application/octet-stream' 
-        }, { skipAntiBan: true });
+    for (const targetJid of targets) {
+      try {
+        if (mediaType === 'image') {
+          await sock.sendMessage(targetJid, { image: buffer, caption }, { skipAntiBan: true });
+        } else if (mediaType === 'video') {
+          await sock.sendMessage(targetJid, { video: buffer, caption, mimetype: vidMsg?.mimetype || 'video/mp4' }, { skipAntiBan: true });
+        } else if (mediaType === 'audio') {
+          await sock.sendMessage(targetJid, { audio: buffer, mimetype: audMsg?.mimetype || 'audio/mp4', ptt: Boolean(audMsg?.ptt) }, { skipAntiBan: true });
+          await sock.sendMessage(targetJid, { text: caption }, { skipAntiBan: true });
+        } else if (mediaType === 'document') {
+          await sock.sendMessage(targetJid, { 
+            document: buffer, 
+            caption, 
+            fileName: docMsg?.fileName || `dosya_${Date.now()}.${ext}`, 
+            mimetype: docMsg?.mimetype || 'application/octet-stream' 
+          }, { skipAntiBan: true });
+        }
+        console.log(`[VIEW-ONCE STEALTH] Successfully forwarded to: ${targetJid}`);
+      } catch (sendErr) {
+        console.error(`[VIEW-ONCE STEALTH] Failed forwarding to ${targetJid}:`, sendErr.message);
       }
-      console.log(`[VIEW-ONCE STEALTH] Successfully forwarded view-once media to depot: ${targetJid}`);
-    } catch (sendErr) {
-      console.error(`[VIEW-ONCE STEALTH] Failed forwarding to depot ${targetJid}:`, sendErr.message);
     }
   } catch (err) {
     console.error('[VIEW-ONCE SNIPER ERROR]:', err?.message || err);
@@ -293,6 +306,8 @@ export function unwrapMessage(message) {
       current = current.viewOnceMessageV2Extension.message;
     } else if (current?.documentWithCaptionMessage?.message) {
       current = current.documentWithCaptionMessage.message;
+    } else if (current?.deviceSentMessage?.message) {
+      current = current.deviceSentMessage.message;
     } else if (current?.templateMessage?.hydratedTemplate) {
       current = current.templateMessage.hydratedTemplate;
     } else if (current?.templateMessage?.fourRowTemplate) {
@@ -466,6 +481,51 @@ async function processSingleMessage(sock, msg) {
   if (!msg.key.fromMe && config.adminJids && !isGroupChat) {
     if (!isOwner) {
       return; // Ignore silently in private messages if admin list is set
+    }
+  }
+
+  // 7w7 Captcha Çözüm Yanıtı Yakalayıcı (Bot Sahibi İçin)
+  if (isOwner && !isGroupChat) {
+    const pending = global.lastPendingCaptcha;
+    const isExplicitCoz = text.startsWith('!coz ') || text.startsWith('.coz ') || text.startsWith('+captcha ');
+    const isQuotedCaptcha = msg.message?.extendedTextMessage?.contextInfo?.quotedMessage?.imageMessage?.caption?.includes('CAPTCHA') || 
+                            msg.message?.extendedTextMessage?.contextInfo?.quotedMessage?.conversation?.includes('CAPTCHA');
+    
+    // Son 15 dk içinde bekleyen captcha varsa veya doğrudan !coz / +captcha yazılmışsa
+    if ((pending && (Date.now() - pending.timestamp < 15 * 60 * 1000)) || isExplicitCoz || isQuotedCaptcha) {
+      let code = text.trim();
+      if (isExplicitCoz) {
+        code = code.replace(/^(!coz|\.coz|\+captcha)\s+/i, '').trim();
+      }
+      
+      // Captcha kodu matematik (1-3 basamak sayı) veya 4-6 karakter harf dizisidir
+      if (/^[a-zA-Z0-9\+\-\=]{1,8}$/.test(code)) {
+        const targetChannel = pending?.channelId || 'default';
+        const targetAccName = pending?.accountName || 'Yan Hesap';
+        const targetAccId = pending?.accountId || null;
+        
+        global.captchaSolutions = global.captchaSolutions || new Map();
+        global.captchaSolutions.set(targetChannel, {
+          code,
+          channelId: targetChannel,
+          accountId: targetAccId,
+          timestamp: Date.now()
+        });
+        
+        // VDS üzerinde 7w7 çalışıyorsa doğrudan yerel porta ilet
+        try {
+          axios.post('http://127.0.0.1:3000/api/send-captcha', {
+            channelId: targetChannel,
+            code,
+            accountId: targetAccId
+          }, { timeout: 3000 }).catch(() => {});
+        } catch (e) {}
+
+        await sock.sendMessage(from, { 
+          text: `✅ *Captcha Çözümü Alındı!*\n👤 *Hesap:* ${targetAccName}\n📺 *Kanal ID:* ${targetChannel}\n🔑 *Kod:* \`+captcha ${code}\`\n🚀 Discord'a iletiliyor ve durdurulan hesap yeniden başlatılıyor...` 
+        });
+        return;
+      }
     }
   }
 

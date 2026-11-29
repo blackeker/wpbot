@@ -1809,39 +1809,59 @@ app.post('/api/internal/send-text', async (req, res) => {
 });
 
 app.post('/api/internal/send-media', async (req, res) => {
-  const { recipientJid, filePath, caption, mimetype, fileName, asDocument } = req.body;
+  const { recipientJid, filePath, base64, base64Data, caption, mimetype, fileName, asDocument, channelId, accountName, accountId } = req.body;
   if (!botSocketRef.current) return res.status(503).json({ error: 'WhatsApp bağlı değil' });
-  if (!filePath || !fs.existsSync(filePath)) return res.status(404).json({ error: 'Dosya bulunamadı' });
+
+  // 7w7 Captcha takibi için kaydet
+  if (channelId || accountName) {
+    global.pendingCaptchas = global.pendingCaptchas || new Map();
+    const entry = { channelId, accountName, accountId, timestamp: Date.now() };
+    if (channelId) global.pendingCaptchas.set(channelId, entry);
+    global.lastPendingCaptcha = entry;
+  }
 
   try {
-    const fileStats = fs.statSync(filePath);
-    const resolvedFileName = fileName || path.basename(filePath);
-    const ext = path.extname(resolvedFileName).toLowerCase();
-    const isImg = ['.png', '.jpg', '.jpeg', '.webp'].includes(ext);
-    const isVid = ['.mp4', '.mkv', '.avi', '.webm', '.mov'].includes(ext);
-    const resolvedMimetype = mimetype || (isImg ? `image/${ext.replace('.', '')}` : (isVid ? 'video/mp4' : 'application/octet-stream'));
-
     let messageContent;
-    if (asDocument || fileStats.size > 100 * 1024 * 1024) {
+    const hasBase64 = Boolean(base64 || base64Data);
+
+    if (hasBase64) {
+      const raw = (base64 || base64Data).replace(/^data:image\/\w+;base64,/, '');
+      const buffer = Buffer.from(raw, 'base64');
       messageContent = {
-        document: { stream: fs.createReadStream(filePath) },
-        mimetype: resolvedMimetype,
-        fileName: resolvedFileName,
-        caption: caption || undefined
-      };
-    } else if (isImg) {
-      messageContent = {
-        image: { stream: fs.createReadStream(filePath) },
-        mimetype: resolvedMimetype,
+        image: buffer,
+        mimetype: mimetype || 'image/png',
         caption: caption || undefined
       };
     } else {
-      messageContent = {
-        video: { stream: fs.createReadStream(filePath) },
-        mimetype: resolvedMimetype,
-        fileName: resolvedFileName,
-        caption: caption || undefined
-      };
+      if (!filePath || !fs.existsSync(filePath)) return res.status(404).json({ error: 'Dosya bulunamadı' });
+      const fileStats = fs.statSync(filePath);
+      const resolvedFileName = fileName || path.basename(filePath);
+      const ext = path.extname(resolvedFileName).toLowerCase();
+      const isImg = ['.png', '.jpg', '.jpeg', '.webp'].includes(ext);
+      const isVid = ['.mp4', '.mkv', '.avi', '.webm', '.mov'].includes(ext);
+      const resolvedMimetype = mimetype || (isImg ? `image/${ext.replace('.', '')}` : (isVid ? 'video/mp4' : 'application/octet-stream'));
+
+      if (asDocument || fileStats.size > 100 * 1024 * 1024) {
+        messageContent = {
+          document: { stream: fs.createReadStream(filePath) },
+          mimetype: resolvedMimetype,
+          fileName: resolvedFileName,
+          caption: caption || undefined
+        };
+      } else if (isImg) {
+        messageContent = {
+          image: { stream: fs.createReadStream(filePath) },
+          mimetype: resolvedMimetype,
+          caption: caption || undefined
+        };
+      } else {
+        messageContent = {
+          video: { stream: fs.createReadStream(filePath) },
+          mimetype: resolvedMimetype,
+          fileName: resolvedFileName,
+          caption: caption || undefined
+        };
+      }
     }
 
     const result = await queueMediaSend(recipientJid, messageContent);
@@ -1849,6 +1869,32 @@ app.post('/api/internal/send-media', async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
+});
+
+// 7w7 Captcha Çözüm Köprüsü Endpoint'leri
+app.get('/api/internal/get-captcha-solution', (req, res) => {
+  const { channelId } = req.query;
+  global.captchaSolutions = global.captchaSolutions || new Map();
+
+  let sol = null;
+  if (channelId && global.captchaSolutions.has(channelId)) {
+    sol = global.captchaSolutions.get(channelId);
+    global.captchaSolutions.delete(channelId);
+  } else if (!channelId && global.captchaSolutions.size > 0) {
+    const firstKey = global.captchaSolutions.keys().next().value;
+    sol = global.captchaSolutions.get(firstKey);
+    global.captchaSolutions.delete(firstKey);
+  }
+
+  if (sol) {
+    res.json({ success: true, solution: sol });
+  } else {
+    res.json({ success: false, message: 'Bekleyen çözüm yok' });
+  }
+});
+
+app.get('/api/internal/pending-captcha', (req, res) => {
+  res.json({ success: true, pending: global.lastPendingCaptcha || null });
 });
 
 // REST API Status Endpoint for Realtime Dashboard Polling
