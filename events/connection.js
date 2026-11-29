@@ -66,6 +66,17 @@ export async function handleConnectionUpdate(sock, update, startBot) {
 
     const delay = (statusCode === 428 || statusCode === 440 || String(reason).includes('conflict')) ? 10000 : 5000;
     console.log(`Reconnecting in ${delay/1000}s...`);
+
+    // Eğer süreç PM2 altında çalışıyorsa, socket sızıntısını ve zombi bağlantıları kesin olarak engellemek
+    // ve işletim sistemi seviyesinde temiz bir başlangıç yapmak için süreci yeniden başlat
+    if (process.env.PM2_HOME || process.env.pm_id !== undefined) {
+      console.log('[WATCHDOG] PM2 ortamı algılandı. Temiz soket yenilenmesi için PM2 süreci yeniden başlatılıyor...');
+      setTimeout(() => {
+        process.exit(0); // PM2 autorestart: true sayesinde 1sn içinde tertemiz başlar
+      }, Math.min(delay, 3000));
+      return;
+    }
+
     setTimeout(() => startBot(), delay);
   } else if (connection === 'open') {
     botState.status = 'connected';
@@ -78,6 +89,24 @@ export async function handleConnectionUpdate(sock, update, startBot) {
     console.log('====================================');
     console.log('WhatsApp Bot is successfully connected and online!');
     console.log('====================================');
+
+    // WhatsApp sunucusuna aktif ve çevrimiçi olduğumuzu bildir ve mesaj akışını talep et
+    try {
+      if (typeof sock.sendPresenceUpdate === 'function') {
+        await sock.sendPresenceUpdate('available');
+      }
+    } catch (e) {
+      console.error('[PRESENCE] Failed to send available presence:', e.message);
+    }
+
+    // Baileys olay kuyruğunu (event buffer) hemen boşalt (WhatsApp bazen 'offline' bildirimini göndermezse kuyruk tıkanmasını önler)
+    try {
+      if (typeof sock.ev?.flush === 'function') {
+        sock.ev.flush();
+        console.log('[BUFFER] sock.ev.flush() called on connection open.');
+      }
+    } catch (e) {}
+
     try {
       startTrackerService();
     } catch (err) {
@@ -87,6 +116,17 @@ export async function handleConnectionUpdate(sock, update, startBot) {
       processQueue();
     } catch (err) {
       console.error('[QUEUE] Failed to start queue on connection open:', err.message);
+    }
+
+    // Periyodik Oturum & Bağlantı Sağlık Kontrolü (Session & Connection Health Watchdog)
+    if (!global.sessionHealthInterval) {
+      global.sessionHealthInterval = setInterval(() => {
+        try {
+          const { cleanCorruptedSessions } = require('../config.js');
+        } catch (e) {
+          import('../config.js').then(m => m.cleanCorruptedSessions()).catch(() => {});
+        }
+      }, 5 * 60 * 1000); // 5 dakikada bir arka planda bozuk oturumları buda
     }
   }
   notifyStatusUpdate();

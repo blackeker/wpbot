@@ -62,7 +62,7 @@ export const CATEGORIES = {
     name: 'Yönetici Komutları',
     icon: '👑',
     description: 'Bot yönetimi, grup izinleri, çerez ve ayarlar',
-    commands: ['izin', 'grupsec', 'cerez', 'depo', 'guncelle']
+    commands: ['izin', 'grupsec', 'cerez', 'depo', 'guncelle', 'ekle']
   },
   genel: {
     name: 'Genel & Yardım',
@@ -132,6 +132,7 @@ export const ALIAS_MAP = {
   'hatalar': 'hatalar', 'hata': 'hatalar', 'logs': 'hatalar', 'loglar': 'hatalar', 'error': 'hatalar', 'errors': 'hatalar',
 
   // Admin
+  'ekle': 'ekle', 'whitelistekle': 'ekle', 'wlekle': 'ekle', 'whitelist': 'ekle',
   'izin': 'izin', 'yetki': 'izin', 'izinler': 'izin', 'grupizin': 'izin', 'grupayar': 'izin', 'komutkapat': 'izin', 'komutac': 'izin', 'komut': 'izin',
   'grupsec': 'grupsec', 'grupseç': 'grupsec', 'grup': 'grupsec',
   'cerez': 'cerez', 'çerez': 'cerez', 'cookie': 'cerez', 'cookies': 'cerez',

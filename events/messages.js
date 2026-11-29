@@ -12,7 +12,9 @@ import {
   cleanOldDownloads, 
   pendingHentaizmLogins, 
   downloadsDir,
-  sentMessageIds
+  sentMessageIds,
+  isMessageProcessed,
+  markMessageProcessed
 } from '../config.js';
 import { 
   downloadQueue, 
@@ -331,16 +333,29 @@ async function processSingleMessage(sock, msg) {
     return;
   }
 
-  if (sentMessageIds.has(msg.key?.id)) {
+  const msgId = msg.key?.id;
+  if (!msgId || sentMessageIds.has(msgId) || isMessageProcessed(msgId)) {
     return;
   }
+  markMessageProcessed(msgId);
 
   // 1. Ignore old/buffered messages (older than 180 seconds) to prevent spamming after reconnecting
   const nowSec = Math.floor(Date.now() / 1000);
-  const msgTimestamp = typeof msg.messageTimestamp === 'number'
-    ? msg.messageTimestamp
-    : (msg.messageTimestamp?.low || Number(msg.messageTimestamp) || 0);
+  let msgTimestamp = 0;
+  if (typeof msg.messageTimestamp === 'number') {
+    msgTimestamp = msg.messageTimestamp;
+  } else if (msg.messageTimestamp && typeof msg.messageTimestamp === 'object') {
+    if (typeof msg.messageTimestamp.low === 'number') {
+      msgTimestamp = msg.messageTimestamp.low >>> 0;
+    } else if (typeof msg.messageTimestamp.toNumber === 'function') {
+      msgTimestamp = msg.messageTimestamp.toNumber();
+    }
+  } else if (msg.messageTimestamp) {
+    msgTimestamp = Number(msg.messageTimestamp) || 0;
+  }
+
   if (msgTimestamp > 0 && (nowSec - msgTimestamp) > 180) {
+    console.log(`[IGNORE OLD MSG] Dropped replayed/buffered message ${msgId} (${nowSec - msgTimestamp}s old)`);
     return;
   }
 
@@ -404,9 +419,19 @@ async function processSingleMessage(sock, msg) {
   const isGroupChat = from.endsWith('@g.us');
 
   if (msg.key.fromMe) {
+    const myPhone = sock.user?.id?.split(':')[0]?.split('@')[0] || '';
+    const myLid = sock.user?.lid?.split(':')[0]?.split('@')[0] || '';
+    const fromUser = from.split(':')[0].split('@')[0];
+    const isSelfChat = Boolean((myPhone && fromUser === myPhone) || (myLid && fromUser === myLid));
+    const isBotGroup = [config.groupJid, config.depotGroupJid, config.hentaiGroupJid].filter(Boolean).includes(from);
+
     const isDlLink = text.startsWith('http://') || text.startsWith('https://') || text.startsWith('magnet:') || text.toLowerCase().includes('.torrent');
-    if (!hasPrefix && !isDlLink) {
-      return;
+    // Bot sahibi başka birinin özel sohbetine düz link attığında bot araya girip mesaj atmasın!
+    // Prefixsiz düz link indirme sadece kendine mesaj (Self-Chat) veya ayarlı bot/depo gruplarında çalışsın.
+    if (!hasPrefix) {
+      if (!isDlLink || (!isSelfChat && !isBotGroup)) {
+        return;
+      }
     }
     // Ignore casual dots or multi-dots sent from self
     if (/^\.{1,}$/.test(ltext)) {
@@ -1135,6 +1160,7 @@ async function processSingleMessage(sock, msg) {
       return;
     }
 
+    // Doğrudan indirme komutunu çalıştır
     const cmd = commands.get('indir');
     if (cmd) {
       try {
