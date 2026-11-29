@@ -357,16 +357,22 @@ export function resetGroupConfig(groupJid) {
 export function isBotOwner(msg, senderNumber) {
   if (msg?.key?.fromMe) return true;
   const config = readConfig();
-  if (!config.adminJids) return false;
   
-  const adminList = config.adminJids.split(',').map(n => n.trim().replace(/[^0-9]/g, '')).filter(Boolean);
-  if (adminList.length === 0) return false;
+  const owners = [];
+  if (config.ownerNumber) owners.push(config.ownerNumber);
+  if (process.env.OWNER_NUMBER) owners.push(process.env.OWNER_NUMBER);
+  if (config.adminJids) {
+    owners.push(...config.adminJids.split(','));
+  }
+
+  const cleanList = owners.map(n => n.trim().replace(/[^0-9]/g, '')).filter(Boolean);
+  if (cleanList.length === 0) return false;
 
   const num = (senderNumber || '').replace(/[^0-9]/g, '');
   if (!num) return false;
   const cleanNum = num.slice(-10);
 
-  return adminList.some(admin => {
+  return cleanList.some(admin => {
     const cleanAdmin = admin.slice(-10);
     return cleanAdmin.length >= 7 && (cleanNum === cleanAdmin || num === admin);
   });

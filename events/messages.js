@@ -477,33 +477,27 @@ async function processSingleMessage(sock, msg) {
     }
   }
 
-  // Private DM Whitelist check
-  if (!msg.key.fromMe && config.adminJids && !isGroupChat) {
-    if (!isOwner) {
-      return; // Ignore silently in private messages if admin list is set
-    }
-  }
-
-  // 7w7 Captcha Çözüm Yanıtı Yakalayıcı (Bot Sahibi İçin)
-  if (isOwner && !isGroupChat) {
+  // 7w7 Captcha Çözüm Yanıtı Yakalayıcı (Özel Sohbet - Bot Sahibi veya Captcha Yanıtlayan)
+  if (!isGroupChat) {
     const pending = global.lastPendingCaptcha;
-    const isExplicitCoz = text.startsWith('!coz ') || text.startsWith('.coz ') || text.startsWith('+captcha ');
+    const cleanText = text.trim();
+    const isCozCmd = /^(!çöz|!coz|\.çöz|\.coz|çöz|coz|\+captcha)\s+/i.test(cleanText);
     const isQuotedCaptcha = msg.message?.extendedTextMessage?.contextInfo?.quotedMessage?.imageMessage?.caption?.includes('CAPTCHA') || 
                             msg.message?.extendedTextMessage?.contextInfo?.quotedMessage?.conversation?.includes('CAPTCHA');
-    
-    // Son 15 dk içinde bekleyen captcha varsa veya doğrudan !coz / +captcha yazılmışsa
-    if ((pending && (Date.now() - pending.timestamp < 15 * 60 * 1000)) || isExplicitCoz || isQuotedCaptcha) {
-      let code = text.trim();
-      if (isExplicitCoz) {
-        code = code.replace(/^(!coz|\.coz|\+captcha)\s+/i, '').trim();
+    const isPendingCaptchaActive = pending && (Date.now() - pending.timestamp < 15 * 60 * 1000);
+    const isBareCode = isPendingCaptchaActive && /^[a-zA-Z0-9\+\-\=]{1,8}$/.test(cleanText);
+
+    if (isCozCmd || isQuotedCaptcha || isBareCode) {
+      let code = cleanText;
+      if (isCozCmd) {
+        code = cleanText.replace(/^(!çöz|!coz|\.çöz|\.coz|çöz|coz|\+captcha)\s+/i, '').trim();
       }
-      
-      // Captcha kodu matematik (1-3 basamak sayı) veya 4-6 karakter harf dizisidir
+
       if (/^[a-zA-Z0-9\+\-\=]{1,8}$/.test(code)) {
         const targetChannel = pending?.channelId || 'default';
         const targetAccName = pending?.accountName || 'Yan Hesap';
         const targetAccId = pending?.accountId || null;
-        
+
         global.captchaSolutions = global.captchaSolutions || new Map();
         global.captchaSolutions.set(targetChannel, {
           code,
@@ -511,21 +505,35 @@ async function processSingleMessage(sock, msg) {
           accountId: targetAccId,
           timestamp: Date.now()
         });
-        
-        // VDS üzerinde 7w7 çalışıyorsa doğrudan yerel porta ilet
+
+        let sendResult = null;
         try {
-          axios.post('http://127.0.0.1:3131/api/send-captcha', {
+          const resp = await axios.post('http://127.0.0.1:3131/api/send-captcha', {
             channelId: targetChannel,
             code,
             accountId: targetAccId
-          }, { timeout: 3000 }).catch(() => {});
-        } catch (e) {}
+          }, { timeout: 5000 });
+          sendResult = resp.data;
+        } catch (e) {
+          console.error('[CAPTCHA FORWARD ERROR]', e.message);
+        }
+
+        const statusNote = sendResult?.success 
+          ? `🚀 *Discord'a iletildi:* \`+captcha ${code}\`\n⏳ Bot onayı bekleniyor, onaylandığında hesap devam edecek.` 
+          : `⚠️ *İletim Yanıtı:* ${sendResult?.message || 'İletildi, onay bekleniyor.'}`;
 
         await sock.sendMessage(from, { 
-          text: `✅ *Captcha Çözümü Alındı!*\n👤 *Hesap:* ${targetAccName}\n📺 *Kanal ID:* ${targetChannel}\n🔑 *Kod:* \`+captcha ${code}\`\n🚀 Discord'a iletiliyor ve durdurulan hesap yeniden başlatılıyor...` 
+          text: `✅ *Captcha Çözümü Alındı!*\n👤 *Hesap:* ${targetAccName}\n📺 *Kanal ID:* ${targetChannel}\n🔑 *Kod:* \`+captcha ${code}\`\n\n${statusNote}` 
         });
         return;
       }
+    }
+  }
+
+  // Private DM Whitelist check
+  if (!msg.key.fromMe && config.adminJids && !isGroupChat) {
+    if (!isOwner) {
+      return; // Ignore silently in private messages if admin list is set
     }
   }
 
