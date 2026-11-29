@@ -445,6 +445,7 @@ async function processSingleMessage(sock, msg) {
   const sender = msg.key.participant || from;
   const senderNumber = sender.split('@')[0];
   const isOwner = isBotOwner(msg, senderNumber);
+  const isSelfOrOwner = Boolean(msg.key.fromMe || isOwner);
   let _isAdmin = null;
   const getIsAdmin = async () => {
     if (_isAdmin === null) {
@@ -1001,6 +1002,9 @@ async function processSingleMessage(sock, msg) {
   const contextInfo = msg.message?.extendedTextMessage?.contextInfo;
   const hasQuoted = Boolean(contextInfo?.quotedMessage || contextInfo?.stanzaId);
   if (isReplyDownloadTrigger(text, hasQuoted)) {
+    // 🛑 Sadece botun kendisi / sahibi indirme tetikleyebilir
+    if (!isSelfOrOwner) return;
+
     const perm = checkCommandPermission('indir', from, { isOwner, isAdmin: await getIsAdmin() });
     if (!perm.allowed) {
       if (!perm.silent && perm.message) {
@@ -1098,6 +1102,19 @@ async function processSingleMessage(sock, msg) {
     const cmd = commands.get(canonicalName) || commands.get(commandName);
 
     if (cmd) {
+      // 🛑 İNDİRME VE MEDYA KISITLAMASI: Sadece botun kendisi / sahibi kullanabilir
+      const isDownloadCmd = cmd.category === 'media' || 
+                            cmd.category === 'hentai' || 
+                            ['indir', 'download', 'dl', 'devam', 'dur', 'iptal', 'kuyruk', 'tekrargonder', 'temizle', 'indirmedurum'].includes(cmd.name);
+      
+      if (isDownloadCmd && !isSelfOrOwner) {
+        // Anti-Spam: Grupta flood yapmamak için yetkisiz kullanıcıların indirme komutlarını sessizce yoksay
+        if (!isGroupChat) {
+          await sock.sendMessage(from, { text: '⛔ *Yetkisiz İşlem:* İndirme ve medya özellikleri yalnızca bot sahibi tarafından kullanılabilir.' }, { quoted: msg });
+        }
+        return;
+      }
+
       const perm = checkCommandPermission(canonicalName || cmd.name, from, { isOwner, isAdmin: await getIsAdmin() });
       if (!perm.allowed) {
         if (!perm.silent && perm.message) {
@@ -1130,6 +1147,11 @@ async function processSingleMessage(sock, msg) {
 
   // Treat as download if supported link
   if (isSupportedLink || isTorrentUrl) {
+    // 🛑 SADECE botun kendisi / sahibi link atarak indirme başlatabilir!
+    if (!isSelfOrOwner) {
+      return; // Diğer kullanıcıların attığı linkler otomatik indirilmez
+    }
+
     const perm = checkLinkPermission(text, from, { isOwner, isAdmin: await getIsAdmin() });
     if (!perm.allowed) {
       if (!perm.silent && perm.message) {
