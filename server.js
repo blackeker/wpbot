@@ -1815,12 +1815,13 @@ app.post('/api/internal/send-media', async (req, res) => {
   const { recipientJid, filePath, base64, base64Data, caption, mimetype, fileName, asDocument, channelId, accountName, accountId } = req.body;
   if (!botSocketRef.current) return res.status(503).json({ error: 'WhatsApp bağlı değil' });
 
-  // 7w7 Captcha takibi için kaydet
+  // 7w7 Captcha takibi için kaydet (dosyaya da yaz ki restartta kaybolmasın)
   if (channelId || accountName) {
     global.pendingCaptchas = global.pendingCaptchas || new Map();
     const entry = { channelId, accountName, accountId, timestamp: Date.now() };
     if (channelId) global.pendingCaptchas.set(channelId, entry);
     global.lastPendingCaptcha = entry;
+    try { fs.writeFileSync(path.join(process.cwd(), 'pending_captcha.json'), JSON.stringify(entry)); } catch (e) {}
   }
 
   try {
