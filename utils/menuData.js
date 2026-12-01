@@ -282,13 +282,13 @@ function formatDateHeader(tarih, gun, tag) {
 /* İl Müdürlüğü notu: bazı yurt gruplarına belirli tarihlerde özel akşam menüsü verilir.
    Menü listesi DEĞİŞMEZ; yalnızca ilgili yurdun ilgili günlerinde kısa bir not gösterilir. */
 export const kykOzelAralik = {
-  "ahmet-kabakli": ["2026-11-08", "2026-11-20"],
-  "sare-ana": ["2026-11-02", "2026-11-17"],
-  "harput": ["2026-11-02", "2026-11-17"],
-  "izzetpasa": ["2026-11-02", "2026-11-17"],
-  "omer-bilginoglu": ["2026-11-11", "2026-11-27"],
-  "fethi-sekin": ["2026-11-11", "2026-11-27"],
-  "firat": ["2026-11-11", "2026-11-27"]
+  "ahmet-kabakli": [["2026-11-08", "2026-11-20"], ["2026-12-02", "2026-12-17"]],
+  "sare-ana": [["2026-11-02", "2026-11-17"], ["2026-12-07", "2026-12-24"]],
+  "harput": [["2026-11-02", "2026-11-17"], ["2026-12-07", "2026-12-24"]],
+  "izzetpasa": [["2026-11-02", "2026-11-17"], ["2026-12-07", "2026-12-24"]],
+  "omer-bilginoglu": [["2026-11-11", "2026-11-27"], ["2026-12-11", "2026-12-29"]],
+  "fethi-sekin": [["2026-11-11", "2026-11-27"], ["2026-12-11", "2026-12-29"]],
+  "firat": [["2026-11-11", "2026-11-27"], ["2026-12-11", "2026-12-29"]]
 };
 
 export const kykOzelNot = (bas, bit) => {
@@ -306,10 +306,12 @@ function getOzelYurtNotu(tarihStr, query = '') {
   const isoDate = `${parts[2]}-${parts[1]}-${parts[0]}`;
 
   const cleanQuery = normalizeTr(query);
-  for (const [yurtKey, [bas, bit]] of Object.entries(kykOzelAralik)) {
-    if (isoDate >= bas && isoDate <= bit) {
-      if (cleanQuery && (cleanQuery.includes(normalizeTr(yurtKey)) || normalizeTr(yurtKey).includes(cleanQuery))) {
-        return `\n\n${kykOzelNot(bas, bit)}`;
+  for (const [yurtKey, araliklar] of Object.entries(kykOzelAralik)) {
+    for (const [bas, bit] of araliklar) {
+      if (isoDate >= bas && isoDate <= bit) {
+        if (cleanQuery && (cleanQuery.includes(normalizeTr(yurtKey)) || normalizeTr(yurtKey).includes(cleanQuery))) {
+          return `\n\n${kykOzelNot(bas, bit)}`;
+        }
       }
     }
   }

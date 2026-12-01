@@ -331,7 +331,8 @@
     "gun": "Cuma",
     "kahvalti": [
       "Haşlanmış yumurta",
-      "Haşlanmış patates + domates-salatalık",
+      "Haşlanmış patates",
+      "Domates-salatalık",
       "Karışık pizza",
       "Beyaz peynir",
       "Siyah / yeşil zeytin",
@@ -370,7 +371,8 @@
     "kahvalti": [
       "Haşlanmış yumurta",
       "Patates kavurması",
-      "Kek + sürülebilir çikolata",
+      "Kek",
+      "Sürülebilir çikolata",
       "Beyaz peynir",
       "Siyah / yeşil zeytin",
       "Çay"
@@ -579,8 +581,10 @@
     "gun": "Perşembe",
     "kahvalti": [
       "Sade omlet",
-      "Sosis kızartma + domates-salatalık",
-      "Kek + reçel",
+      "Sosis kızartma",
+      "Domates-salatalık",
+      "Kek",
+      "Reçel",
       "Beyaz peynir",
       "Siyah / yeşil zeytin",
       "Çay"
@@ -732,7 +736,8 @@
     "kahvalti": [
       "Sade omlet",
       "Patates kızartma",
-      "Kek + bal",
+      "Kek",
+      "Bal",
       "Beyaz peynir",
       "Siyah / yeşil zeytin",
       "Çay"
@@ -750,7 +755,8 @@
     "tarih": "28.11.2026",
     "gun": "Cumartesi",
     "kahvalti": [
-      "Haşlanmış yumurta + domates-salatalık",
+      "Haşlanmış yumurta",
+      "Domates-salatalık",
       "Salçalı sosis",
       "Peynirli / ıspanaklı börek",
       "Labne peynir",
@@ -800,6 +806,611 @@
       "Hamburger köfte + patates / Tavuk burger / Ispanak kavurma",
       "Şehriyeli pirinç pilavı",
       "Tulumba tatlısı"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "01.12.2026",
+    "gun": "Salı",
+    "kahvalti": [
+      "Kaşarlı omlet",
+      "Sosis kızartma",
+      "Dere otlu poğaça",
+      "Beyaz peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Mercimek çorbası / Şehriye çorbası",
+      "Fırında tavuk biftek / Mücver / Etli dolma",
+      "Soslu makarna",
+      "Mevsim salata"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "02.12.2026",
+    "gun": "Çarşamba",
+    "kahvalti": [
+      "Haşlanmış yumurta",
+      "Patates kavurması",
+      "Simit",
+      "Beyaz peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Tarhana çorbası / Yayla çorbası",
+      "Etli kuru fasulye / Mevsim soslu karışık kızartma / Tavuk çöp şiş",
+      "Gökkuşağı pirinç pilavı",
+      "Cevizli baklava",
+      "Turşu"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "03.12.2026",
+    "gun": "Perşembe",
+    "kahvalti": [
+      "Sucuklu omlet",
+      "Mevsim sebzeleri söğüş",
+      "Milföy börek",
+      "Beyaz peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Domates çorbası / Düğün çorbası",
+      "Fırında Diana köfte / Çıtır tavuk + patates kızartması / Mevsim türlü",
+      "Şehriyeli bulgur pilavı",
+      "Mevsim salata"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "04.12.2026",
+    "gun": "Cuma",
+    "kahvalti": [
+      "Haşlanmış yumurta",
+      "Patates kızartma",
+      "Karışık pizza",
+      "Beyaz peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Ezogelin çorbası / Tutmaç çorbası",
+      "Tavuk tantuni / Taze fasulye / Karnıyarık",
+      "Soslu makarna",
+      "Haydari"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "05.12.2026",
+    "gun": "Cumartesi",
+    "kahvalti": [
+      "Peynirli omlet",
+      "Karışık kızartma",
+      "Simit",
+      "Domates-salatalık",
+      "Labne peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Terbiyeli sebze çorbası / Domates çorbası",
+      "Orman kebabı / Ispanak yemeği / Şinitzel",
+      "Şehriyeli pirinç pilavı",
+      "Cacık"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "06.12.2026",
+    "gun": "Pazar",
+    "kahvalti": [
+      "Haşlanmış yumurta",
+      "Sosis kızartma",
+      "Peynirli börek",
+      "Reçel",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Mercimek çorbası / Ayran aşı çorbası",
+      "Fırında tavuk pirzola / Yoğurtlu mantı / Arap tava",
+      "Sebzeli bulgur pilavı",
+      "Mandalina / elma"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "07.12.2026",
+    "gun": "Pazartesi",
+    "kahvalti": [
+      "Sade omlet",
+      "Patates salatası",
+      "Zeytinli / peynirli açma",
+      "Beyaz peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Şehriye çorbası / Yayla çorbası",
+      "Etli kuru fasulye / Mevsim türlü / Nugget",
+      "Şehriyeli pirinç pilavı",
+      "Yoğurt",
+      "Brownie"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "08.12.2026",
+    "gun": "Salı",
+    "kahvalti": [
+      "Haşlanmış yumurta",
+      "Mevsim sebzeleri söğüş",
+      "Kek",
+      "Bal",
+      "Tereyağı",
+      "Beyaz peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Tarhana çorbası / Mercimek çorbası",
+      "Tavuk döner / Karışık sebze graten",
+      "Sade pirinç pilavı",
+      "Ayran"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "09.12.2026",
+    "gun": "Çarşamba",
+    "kahvalti": [
+      "Menemen",
+      "Patates kızartma",
+      "Milföy börek",
+      "Beyaz peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Mısır çorbası / Yayla çorbası",
+      "Kuşbaşılı patlıcan kebabı / Tavuk kavurma / Bezelye yemeği",
+      "Şehriyeli bulgur pilavı",
+      "Cevizli baklava"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "10.12.2026",
+    "gun": "Perşembe",
+    "kahvalti": [
+      "Haşlanmış yumurta",
+      "Salçalı sosis",
+      "Sade poğaça",
+      "Kaşar peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Mercimek çorbası",
+      "Balık / Soslu karışık kızartma",
+      "Mevsim salata",
+      "Helva"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "11.12.2026",
+    "gun": "Cuma",
+    "kahvalti": [
+      "Kaşarlı omlet",
+      "Haşlanmış patates",
+      "Domates-salatalık",
+      "Simit",
+      "Beyaz peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Tarhana çorbası / Domates çorbası",
+      "Ekmek arası köfte / Tavuk sote / Yoğurtlu mantı",
+      "Sebzeli bulgur pilavı",
+      "Ayran veya meyve suyu"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "12.12.2026",
+    "gun": "Cumartesi",
+    "kahvalti": [
+      "Haşlanmış yumurta",
+      "Karışık kızartma",
+      "Peynirli / ıspanaklı börek",
+      "Krem peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Mercimek çorbası / Şehriye çorbası",
+      "Fırında sebzeli tavuk ızgara / Mevsim türlü / Etli dolma",
+      "Soslu makarna",
+      "Mandalina / elma"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "13.12.2026",
+    "gun": "Pazar",
+    "kahvalti": [
+      "Sucuklu omlet",
+      "Patates kızartma",
+      "Mozaik kek",
+      "Beyaz peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Ezogelin çorbası / Sebze çorbası",
+      "Çiftlik kebabı / Şinitzel / Ispanak kavurma",
+      "Garnitürlü pirinç pilavı",
+      "Havuç tarator"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "14.12.2026",
+    "gun": "Pazartesi",
+    "kahvalti": [
+      "Haşlanmış yumurta",
+      "Mevsim sebzeleri söğüş",
+      "Sade poğaça",
+      "Reçel",
+      "Labne peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Dövme çorbası / Süzme çorbası",
+      "Tavuk çöp şiş / Sebze graten / Etli bezelye",
+      "Soslu makarna",
+      "Mevsim salata"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "15.12.2026",
+    "gun": "Salı",
+    "kahvalti": [
+      "Sade omlet",
+      "Patates kızartma",
+      "Milföy börek",
+      "Beyaz peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Yayla çorbası / Ezogelin çorbası",
+      "Hamburger köfte + patates / Tavuk burger / Yoğurtlu karnabahar",
+      "Şehriyeli bulgur pilavı",
+      "Pembe sultan"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "16.12.2026",
+    "gun": "Çarşamba",
+    "kahvalti": [
+      "Haşlanmış yumurta",
+      "Sosis kızartma",
+      "Simit",
+      "Beyaz peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Tarhana çorbası / Düğün çorbası",
+      "Soslu fırında tavuk / Mevsim türlü / Karışık musakka",
+      "Soslu makarna",
+      "Şekerpare"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "17.12.2026",
+    "gun": "Perşembe",
+    "kahvalti": [
+      "Peynirli omlet",
+      "Patates salatası",
+      "Karışık pizza",
+      "Labne peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Ezogelin çorbası / Tutmaç çorbası",
+      "Çiftlik köfte / Tavuk kavurma / Sebze graten",
+      "Şehriyeli pirinç pilavı",
+      "Ayran"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "18.12.2026",
+    "gun": "Cuma",
+    "kahvalti": [
+      "Haşlanmış yumurta",
+      "Karışık kızartma",
+      "Dere otlu poğaça",
+      "Beyaz peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Mercimek çorbası / Ayran aşı çorbası",
+      "Etli kuru fasulye / Mücver / Nugget",
+      "Erişte pilavı",
+      "Cevizli baklava",
+      "Turşu"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "19.12.2026",
+    "gun": "Cumartesi",
+    "kahvalti": [
+      "Sucuklu omlet",
+      "Sosis kızartma",
+      "Peynirli / ıspanaklı börek",
+      "Kaşar peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Ezogelin çorbası / Mısır çorbası",
+      "Tavuk tantuni / Taze fasulye / Karnıyarık",
+      "Soslu makarna",
+      "Ayran"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "20.12.2026",
+    "gun": "Pazar",
+    "kahvalti": [
+      "Haşlanmış yumurta",
+      "Patates kavurması",
+      "Pişi",
+      "Domates-salatalık",
+      "Reçel",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Süzme çorbası / Yayla çorbası",
+      "Patlıcan parmak kebabı / Yoğurtlu mantı / Tavuk baget kızartma",
+      "Sebzeli bulgur pilavı",
+      "Cacık"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "21.12.2026",
+    "gun": "Pazartesi",
+    "kahvalti": [
+      "Kaşarlı omlet",
+      "Salçalı sosis",
+      "Zeytinli / peynirli açma",
+      "Labne peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Dövme çorbası / Ayran aşı çorbası",
+      "Tavuk döner / Karışık sebze graten",
+      "Nohutlu pirinç pilavı",
+      "Mandalina / elma"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "22.12.2026",
+    "gun": "Salı",
+    "kahvalti": [
+      "Haşlanmış yumurta",
+      "Patates kızartma",
+      "Sade kek",
+      "Beyaz peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Sebze çorbası / Süzme çorbası",
+      "Kavurma / Bezelye yemeği / Tavuk çöp şiş",
+      "Şehriyeli pirinç pilavı",
+      "Haydari"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "23.12.2026",
+    "gun": "Çarşamba",
+    "kahvalti": [
+      "Menemen",
+      "Patates salatası",
+      "Simit",
+      "Krem peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Mercimek çorbası",
+      "Balık / Soslu karışık kızartma",
+      "Mevsim salata",
+      "Helva"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "24.12.2026",
+    "gun": "Perşembe",
+    "kahvalti": [
+      "Haşlanmış yumurta",
+      "Domates-salatalık",
+      "Patates kızartma",
+      "Peynirli / ıspanaklı börek",
+      "Kaşar peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Tarhana çorbası / Domates çorbası",
+      "Rosto köfte / Sulu patates / Şinitzel",
+      "Şehriyeli bulgur pilavı",
+      "Kısır"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "25.12.2026",
+    "gun": "Cuma",
+    "kahvalti": [
+      "Sade omlet",
+      "Karışık kızartma",
+      "Kek",
+      "Sürülebilir çikolata",
+      "Beyaz peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Mercimek çorbası / Ayran aşı çorbası",
+      "Etli kuru fasulye / Dolma / Tavuk kavurma",
+      "Şehriyeli pirinç pilavı",
+      "Yoğurt",
+      "Tulumba"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "26.12.2026",
+    "gun": "Cumartesi",
+    "kahvalti": [
+      "Haşlanmış yumurta",
+      "Mevsim sebzeleri söğüş",
+      "Sade poğaça",
+      "Bal",
+      "Tereyağı",
+      "Reçel",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Terbiyeli sebze çorbası / Şehriye çorbası",
+      "Tavuk tantuni / Etli yoğurtlu mantı / Taze fasulye",
+      "Soslu makarna",
+      "Ayran"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "27.12.2026",
+    "gun": "Pazar",
+    "kahvalti": [
+      "Peynirli omlet",
+      "Patates salatası",
+      "Milföy börek",
+      "Krem peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Tarhana çorbası / Yayla çorbası",
+      "Orman kebabı / Ispanak yemeği / Külbastı",
+      "Sebzeli bulgur pilavı",
+      "Mevsim salata"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "28.12.2026",
+    "gun": "Pazartesi",
+    "kahvalti": [
+      "Haşlanmış yumurta",
+      "Sosis kızartma",
+      "Dere otlu poğaça",
+      "Beyaz peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Dövme çorbası / Domates çorbası",
+      "Hamburger köfte + patates / Tavuk burger / Yoğurtlu karnabahar",
+      "Soslu makarna",
+      "Ayran veya meyve suyu"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "29.12.2026",
+    "gun": "Salı",
+    "kahvalti": [
+      "Sucuklu omlet",
+      "Patates kavurması",
+      "Pişi",
+      "Reçel",
+      "Beyaz peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Mercimek çorbası / Ayran aşı çorbası",
+      "Etli kuru fasulye / Mevsim soslu karışık kızartma / Tavuk çöp şiş",
+      "Şehriyeli pirinç pilavı",
+      "Cevizli baklava",
+      "Turşu"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "30.12.2026",
+    "gun": "Çarşamba",
+    "kahvalti": [
+      "Haşlanmış yumurta",
+      "Salçalı sosis",
+      "Karışık pizza",
+      "Labne peynir",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Tarhana çorbası / Mısır çorbası",
+      "Çıtır tavuk / Ispanak kavurma / Güveç",
+      "Soslu makarna",
+      "Mandalina / elma"
+    ],
+    "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
+  },
+  {
+    "tarih": "31.12.2026",
+    "gun": "Perşembe",
+    "kahvalti": [
+      "Kaşarlı omlet",
+      "Patates kızartma",
+      "Peynirli börek",
+      "Reçel",
+      "Siyah / yeşil zeytin",
+      "Çay"
+    ],
+    "aksam_yemegi": [
+      "Yayla çorbası / Ezogelin çorbası",
+      "Tas kebabı / Tavuk kavurma / Bezelye yemeği",
+      "Şehriyeli bulgur pilavı",
+      "Puding"
     ],
     "kahvalti_notu": "Al götür kahvaltı her gün 10.30'a kadar verilir."
   }
