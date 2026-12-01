@@ -1796,6 +1796,9 @@ app.post('/api/internal/send-text', async (req, res) => {
   const { recipientJid, text, editKey } = req.body;
   if (!botSocketRef.current) return res.status(503).json({ error: 'WhatsApp bağlı değil' });
   try {
+    if (typeof botSocketRef.current.assertSessions === 'function') {
+      await botSocketRef.current.assertSessions([recipientJid], true).catch(() => {});
+    }
     let result;
     if (editKey) {
       result = await botSocketRef.current.sendMessage(recipientJid, { text, edit: editKey });
@@ -1821,6 +1824,9 @@ app.post('/api/internal/send-media', async (req, res) => {
   }
 
   try {
+    if (typeof botSocketRef.current.assertSessions === 'function') {
+      await botSocketRef.current.assertSessions([recipientJid], true).catch(() => {});
+    }
     let messageContent;
     const hasBase64 = Boolean(base64 || base64Data);
 

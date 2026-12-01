@@ -482,8 +482,12 @@ async function processSingleMessage(sock, msg) {
     }
   }
 
-  // 7w7 Captcha Çözüm Yanıtı Yakalayıcı (Özel Sohbet - SADECE Bot Sahibi veya Botun Kendisinden)
-  if (!isGroupChat && isSelfOrOwner) {
+  // 7w7 Captcha Çözüm Yanıtı Yakalayıcı (Özel Sohbet - SADECE Bot Hesap veya Ana Hesap Numarası)
+  const mainOwnerClean = (config.ownerNumber || process.env.OWNER_NUMBER || '905052761405').replace(/[^0-9]/g, '').slice(-10);
+  const senderClean = (senderNumber || '').replace(/[^0-9]/g, '').slice(-10);
+  const isMainOwnerOrBot = Boolean(msg.key.fromMe || (mainOwnerClean.length >= 7 && senderClean === mainOwnerClean));
+
+  if (!isGroupChat && isMainOwnerOrBot) {
     const pending = global.lastPendingCaptcha;
     const cleanText = text.trim();
     const isCozCmd = /^(!çöz|!coz|\.çöz|\.coz|çöz|coz|\+captcha)\s+/i.test(cleanText);
