@@ -525,7 +525,11 @@ async function processSingleMessage(sock, msg) {
 
         const statusNote = sendResult?.success 
           ? `🚀 *Discord'a iletildi:* \`+captcha ${code}\`\n⏳ Bot onayı bekleniyor, onaylandığında hesap devam edecek.` 
-          : `⚠️ *İletim Yanıtı:* ${sendResult?.message || 'İletildi, onay bekleniyor.'}`;
+          : `⚠️ *İletim Hatası:* ${sendResult?.message || '7w7 servisine ulaşılamadı.'}`;
+
+        if (sendResult?.success) {
+          global.lastPendingCaptcha = null;
+        }
 
         await sock.sendMessage(from, { 
           text: `✅ *Captcha Çözümü Alındı!*\n👤 *Hesap:* ${targetAccName}\n📺 *Kanal ID:* ${targetChannel}\n🔑 *Kod:* \`+captcha ${code}\`\n\n${statusNote}` 
