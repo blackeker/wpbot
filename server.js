@@ -1864,7 +1864,11 @@ app.post('/api/internal/send-media', async (req, res) => {
       }
     }
 
-    const result = await queueMediaSend(recipientJid, messageContent);
+    // Captcha bildirimleri acil olduğu için medya kuyruğunu beklemeden doğrudan anında gönder
+    const isUrgentCaptcha = Boolean(channelId || accountName || hasBase64);
+    const result = isUrgentCaptcha
+      ? await botSocketRef.current.sendMessage(recipientJid, messageContent)
+      : await queueMediaSend(recipientJid, messageContent);
     res.json({ ok: true, key: result?.key });
   } catch (err) {
     res.status(500).json({ error: err.message });

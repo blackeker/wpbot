@@ -441,9 +441,14 @@ async function processSingleMessage(sock, msg) {
     const isBotGroup = [config.groupJid, config.depotGroupJid, config.hentaiGroupJid].filter(Boolean).includes(from);
 
     const isDlLink = text.startsWith('http://') || text.startsWith('https://') || text.startsWith('magnet:') || text.toLowerCase().includes('.torrent');
+    const cleanSelfText = text.trim();
+    const isSelfCaptchaCmd = !isGroupChat && (isSelfChat || isBotOwner(msg, fromUser)) && (
+      /^(!çöz|!coz|\.çöz|\.coz|çöz|coz|\+captcha)\s+/i.test(cleanSelfText) ||
+      (global.lastPendingCaptcha && (Date.now() - global.lastPendingCaptcha.timestamp < 15 * 60 * 1000) && /^[a-zA-Z0-9\+\-\=]{1,8}$/.test(cleanSelfText))
+    );
     // Bot sahibi başka birinin özel sohbetine düz link attığında bot araya girip mesaj atmasın!
     // Prefixsiz düz link indirme sadece kendine mesaj (Self-Chat) veya ayarlı bot/depo gruplarında çalışsın.
-    if (!hasPrefix) {
+    if (!hasPrefix && !isSelfCaptchaCmd) {
       if (!isDlLink || (!isSelfChat && !isBotGroup)) {
         return;
       }
@@ -452,7 +457,7 @@ async function processSingleMessage(sock, msg) {
     if (/^\.{1,}$/.test(ltext)) {
       return;
     }
-    if (config.groupJid && from !== config.groupJid) {
+    if (!isSelfCaptchaCmd && config.groupJid && from !== config.groupJid) {
       return;
     }
   }
@@ -477,8 +482,8 @@ async function processSingleMessage(sock, msg) {
     }
   }
 
-  // 7w7 Captcha Çözüm Yanıtı Yakalayıcı (Özel Sohbet - Bot Sahibi veya Captcha Yanıtlayan)
-  if (!isGroupChat) {
+  // 7w7 Captcha Çözüm Yanıtı Yakalayıcı (Özel Sohbet - SADECE Bot Sahibi veya Botun Kendisinden)
+  if (!isGroupChat && isSelfOrOwner) {
     const pending = global.lastPendingCaptcha;
     const cleanText = text.trim();
     const isCozCmd = /^(!çöz|!coz|\.çöz|\.coz|çöz|coz|\+captcha)\s+/i.test(cleanText);

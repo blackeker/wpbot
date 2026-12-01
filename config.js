@@ -667,7 +667,6 @@ export function cleanCorruptedSessions(dir = sessionPath) {
     if (!fs.existsSync(dir)) return;
     const entries = fs.readdirSync(dir);
     let cleaned = 0;
-    let prunedSessions = 0;
     for (const f of entries) {
       // Asla creds.json, config.json veya db dosyalarına dokunma!
       if (f === 'creds.json' || f === 'config.json' || f.endsWith('.db')) {
@@ -681,38 +680,11 @@ export function cleanCorruptedSessions(dir = sessionPath) {
           fs.unlinkSync(fp);
           cleaned++;
           console.log(`[Session Guard] Boş oturum dosyası temizlendi: ${f}`);
-          continue;
-        }
-
-        // session-*.json dosyalarında birikip çakışmaya yol açan eski kapatılmış (closed) Signal oturumlarını temizle
-        if (f.startsWith('session-') && f.endsWith('.json')) {
-          try {
-            const content = JSON.parse(fs.readFileSync(fp, 'utf8'));
-            if (content?._sessions && typeof content._sessions === 'object') {
-              const keys = Object.keys(content._sessions);
-              if (keys.length > 1) {
-                const openSessions = {};
-                for (const k of keys) {
-                  if (content._sessions[k]?.indexInfo?.closed === -1) {
-                    openSessions[k] = content._sessions[k];
-                  }
-                }
-                if (Object.keys(openSessions).length > 0 && Object.keys(openSessions).length < keys.length) {
-                  prunedSessions += (keys.length - Object.keys(openSessions).length);
-                  content._sessions = openSessions;
-                  fs.writeFileSync(fp, JSON.stringify(content));
-                }
-              }
-            }
-          } catch (e) {}
         }
       } catch (e) {}
     }
     if (cleaned > 0) {
       console.log(`[Session Guard] Toplam ${cleaned} boş dosya temizlendi. creds.json ve tüm oturum anahtarları korundu.`);
-    }
-    if (prunedSessions > 0) {
-      console.log(`[Session Guard] Toplam ${prunedSessions} eski kapanmış (closed) oturum zinciri budandı.`);
     }
   } catch (err) {
     console.error('[Session Guard] cleanCorruptedSessions hatası:', err.message);

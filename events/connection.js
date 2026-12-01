@@ -119,14 +119,11 @@ export async function handleConnectionUpdate(sock, update, startBot) {
     }
 
     // Periyodik Oturum & Bağlantı Sağlık Kontrolü (Session & Connection Health Watchdog)
-    if (!global.sessionHealthInterval) {
-      global.sessionHealthInterval = setInterval(() => {
-        try {
-          const { cleanCorruptedSessions } = require('../config.js');
-        } catch (e) {
-          import('../config.js').then(m => m.cleanCorruptedSessions()).catch(() => {});
-        }
-      }, 5 * 60 * 1000); // 5 dakikada bir arka planda bozuk oturumları buda
+    // NOT: Çalışan aktif oturum dosyalarını diskten silmek LibSignal ratchet anahtarlarını bozup
+    // karşı tarafın mesajı çözememesine ("Mesaj bekleniyor...") yol açtığı için 5 dakikalık periyodik budama kapatıldı.
+    if (global.sessionHealthInterval) {
+      clearInterval(global.sessionHealthInterval);
+      global.sessionHealthInterval = null;
     }
   }
   notifyStatusUpdate();
