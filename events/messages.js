@@ -482,12 +482,13 @@ async function processSingleMessage(sock, msg) {
     }
   }
 
-  // 7w7 Captcha Çözüm Yanıtı Yakalayıcı (Özel Sohbet - SADECE Bot Hesap veya Ana Hesap Numarası)
+  // 7w7 Captcha Çözüm Yanıtı Yakalayıcı (Özel Sohbet - SADECE Ana Hesap / Owner Sohbeti)
   const mainOwnerClean = (config.ownerNumber || process.env.OWNER_NUMBER || '905052761405').replace(/[^0-9]/g, '').slice(-10);
+  const chatClean = (from || '').split('@')[0].replace(/[^0-9]/g, '').slice(-10);
   const senderClean = (senderNumber || '').replace(/[^0-9]/g, '').slice(-10);
-  const isMainOwnerOrBot = Boolean(msg.key.fromMe || (mainOwnerClean.length >= 7 && senderClean === mainOwnerClean));
+  const isOwnerChat = !isGroupChat && mainOwnerClean.length >= 7 && (chatClean === mainOwnerClean || senderClean === mainOwnerClean);
 
-  if (!isGroupChat && isMainOwnerOrBot) {
+  if (isOwnerChat) {
     const pending = global.lastPendingCaptcha;
     const cleanText = text.trim();
     const isCozCmd = /^(!çöz|!coz|\.çöz|\.coz|çöz|coz|\+captcha)\s+/i.test(cleanText);
