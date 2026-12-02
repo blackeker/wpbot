@@ -489,17 +489,25 @@ async function processSingleMessage(sock, msg) {
   const isOwnerChat = !isGroupChat && mainOwnerClean.length >= 7 && (chatClean === mainOwnerClean || senderClean === mainOwnerClean);
 
   if (isOwnerChat) {
-    const pending = global.lastPendingCaptcha;
     const cleanText = text.trim();
+    const shortCodeMatch = cleanText.match(/^(!çöz|!coz|\.çöz|\.coz|çöz|coz)\s+(\d{2})\s+([a-zA-Z0-9\+\-\=]{1,8})$/i);
     const isCozCmd = /^(!çöz|!coz|\.çöz|\.coz|çöz|coz|\+captcha)\s+/i.test(cleanText);
     const isQuotedCaptcha = msg.message?.extendedTextMessage?.contextInfo?.quotedMessage?.imageMessage?.caption?.includes('CAPTCHA') || 
                             msg.message?.extendedTextMessage?.contextInfo?.quotedMessage?.conversation?.includes('CAPTCHA');
-    const isPendingCaptchaActive = pending && (Date.now() - pending.timestamp < 15 * 60 * 1000);
+    const pendingDefault = global.lastPendingCaptcha;
+    const isPendingCaptchaActive = pendingDefault && (Date.now() - pendingDefault.timestamp < 15 * 60 * 1000);
     const isBareCode = isPendingCaptchaActive && /^[a-zA-Z0-9\+\-\=]{1,8}$/.test(cleanText);
 
-    if (isCozCmd || isQuotedCaptcha || isBareCode) {
+    if (shortCodeMatch || isCozCmd || isQuotedCaptcha || isBareCode) {
+      let pending = pendingDefault;
       let code = cleanText;
-      if (isCozCmd) {
+      if (shortCodeMatch) {
+        const sCode = shortCodeMatch[2];
+        code = shortCodeMatch[3].trim();
+        if (global.pendingCaptchasByShortCode?.has(sCode)) {
+          pending = global.pendingCaptchasByShortCode.get(sCode);
+        }
+      } else if (isCozCmd) {
         code = cleanText.replace(/^(!çöz|!coz|\.çöz|\.coz|çöz|coz|\+captcha)\s+/i, '').trim();
       }
 
