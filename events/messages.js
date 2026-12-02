@@ -433,6 +433,11 @@ async function processSingleMessage(sock, msg) {
   const hasPrefix = Boolean(matchedPrefix);
   const isGroupChat = from.endsWith('@g.us');
 
+  // 🛑 Grup Kısıtlaması: Eğer config.groupJid tanımlıysa SADECE o grupta çalış (diğer tüm gruplara tamamen kapalı)
+  if (isGroupChat && config.groupJid && from !== config.groupJid) {
+    return;
+  }
+
   if (msg.key.fromMe) {
     const myPhone = sock.user?.id?.split(':')[0]?.split('@')[0] || '';
     const myLid = sock.user?.lid?.split(':')[0]?.split('@')[0] || '';
